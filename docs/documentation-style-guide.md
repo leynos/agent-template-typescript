@@ -181,7 +181,11 @@ this means operators, end users, or integrators.
   unterminated fence, a missing identifier, or a duplicate identifier. Share
   that loader between integration tests and behaviour-driven scenarios, so a
   documented example becomes a contract the implementation must satisfy and
-  cannot drift from the behaviour it claims.
+  cannot drift from the behaviour it claims. For a published example without
+  execution coverage, use
+  `<!-- illustrative-example: <identifier> | <reason> -->` and explain why it
+  is illustrative. Syntax checks alone count as illustrative coverage. Keep
+  identifiers unique across both marker types.
 
 ### Migration guide
 
@@ -229,6 +233,7 @@ name, for example `docs/rstest-bdd-v0-5-0-migration-guide.md`.
 
 #### Migration guide skeleton
 
+<!-- tested-example: migration-guide-skeleton -->
 ````markdown
 # Migration guide: v0.8.0 to v0.9.0
 
@@ -248,13 +253,13 @@ _Table 1: Obligations when moving from v0.8.0 to v0.9.0._
 
 ### Before
 
-```rust,no_run
+```rust,ignore
 <old code>
 ```
 
 ### After
 
-```rust,no_run
+```rust,ignore
 <new code>
 ```
 
@@ -377,11 +382,45 @@ Name RFC files using the pattern `rfcs/rfc-nnnn-title-slug.md`, relative to the
 - Number RFCs sequentially in allocation order rather than by date.
 - Do not renumber existing RFCs after publication. Gaps are acceptable when
   numbers are reserved, drafted on another branch, or intentionally skipped.
-  Exception: where two RFCs share a number, renumber the later one (by first
-  appearance in history; if both first appear in the same commit, the one whose
-  title sorts later alphabetically) to the next free number, record "Renumbered
-  from NNNN on YYYY-MM-DD (duplicate number)" under its title, and update every
-  inbound link, including number-only references.
+  Exception: where two RFCs share a number, the document that takes precedence
+  keeps the number and the other moves to the next free number; record
+  "Renumbered from NNNN on YYYY-MM-DD (duplicate number)" under its title, and
+  update every inbound link, including number-only references. Determine
+  precedence with the first of these criteria that distinguishes the two
+  documents. The introducing pull request of a document is the pull request
+  that first introduced its first-appearance commit, and that commit is the one
+  on the pull request's branch that first adds the document, before any rebase,
+  squash merge or retarget. Later history rewriting does not create ancestry or
+  change stack position for this rule:
+
+  1. If one first-appearance commit was already an ancestor of the other when
+     both documents were introduced, the earlier document takes precedence.
+  2. If both documents first appear in the same commit, the title that sorts
+     earlier alphabetically takes precedence.
+  3. If the commits have no ancestry order and the introducing pull requests
+     share a stack, the document whose pull request is nearer the stack's base
+     branch, normally `main`, takes precedence. Judge stack position from the
+     base branches the pull requests targeted before any retarget caused by a
+     lower pull request merging, whether or not the pull requests have since
+     merged. If those base branches cannot be recovered, treat the pull
+     requests as unrelated.
+  4. If the commits have no ancestry order and the introducing pull requests
+     do not share a stack, the document with the lower pull request number
+     takes precedence.
+  5. If either document has no introducing pull request, the title that sorts
+     earlier alphabetically takes precedence.
+  6. If the introduction facts cannot be recovered, the document with the
+     lower pull request number takes precedence.
+  7. If the criteria above do not distinguish the two documents, the title
+     that sorts earlier alphabetically takes precedence.
+
+  This exception resolves a duplicate number claimed by exactly two documents.
+  Where three or more documents share a number, the maintainers choose the
+  document that keeps it, so the outcome does not depend on the order in which
+  pairs are compared. Where either document is still on an unmerged branch,
+  apply the criteria to the introducing pull requests, whether open or merged.
+  The losing document takes the next free number, before publication when it is
+  unpublished and after publication when it is already published.
 - Keep the slug stable once the RFC is published. If the title changes
   materially, rename the file, keep the number, and update every inbound link.
 
@@ -441,6 +480,7 @@ proposal:
 
 #### RFC template
 
+<!-- tested-example: rfc-template -->
 ```markdown
 # RFC 0001: <title>
 
@@ -535,11 +575,142 @@ Name ADR files using the pattern `adrs/adr-nnnn-title-slug.md`, relative to the
   rules as RFC filenames.
 - Number ADRs sequentially in allocation order rather than by date, and do not
   renumber an ADR after publication. Exception: where two ADRs share a number,
-  renumber the later one (by first appearance in history; if both first appear
-  in the same commit, the one whose title sorts later alphabetically) to the
-  next free number, record "Renumbered from NNNN on YYYY-MM-DD (duplicate
+  the document that takes precedence keeps the number and the other moves to
+  the next free number; record "Renumbered from NNNN on YYYY-MM-DD (duplicate
   number)" under its title, and update every inbound link, including
-  number-only references.
+  number-only references. Determine precedence with the first of these criteria
+  that distinguishes the two documents. The introducing pull request of a
+  document is the pull request that first introduced its first-appearance
+  commit, and that commit is the one on the pull request's branch that first
+  adds the document, before any rebase, squash merge or retarget. Later history
+  rewriting does not create ancestry or change stack position for this rule:
+
+  1. If one first-appearance commit was already an ancestor of the other when
+     both documents were introduced, the earlier document takes precedence.
+  2. If both documents first appear in the same commit, the title that sorts
+     earlier alphabetically takes precedence.
+  3. If the commits have no ancestry order and the introducing pull requests
+     share a stack, the document whose pull request is nearer the stack's base
+     branch, normally `main`, takes precedence. Judge stack position from the
+     base branches the pull requests targeted before any retarget caused by a
+     lower pull request merging, whether or not the pull requests have since
+     merged. If those base branches cannot be recovered, treat the pull
+     requests as unrelated.
+  4. If the commits have no ancestry order and the introducing pull requests
+     do not share a stack, the document with the lower pull request number
+     takes precedence.
+  5. If either document has no introducing pull request, the title that sorts
+     earlier alphabetically takes precedence.
+  6. If the introduction facts cannot be recovered, the document with the
+     lower pull request number takes precedence.
+  7. If the criteria above do not distinguish the two documents, the title
+     that sorts earlier alphabetically takes precedence.
+
+  This exception resolves a duplicate number claimed by exactly two documents.
+  Where three or more documents share a number, the maintainers choose the
+  document that keeps it, so the outcome does not depend on the order in which
+  pairs are compared. Where either document is still on an unmerged branch,
+  apply the criteria to the introducing pull requests, whether open or merged.
+  The losing document takes the next free number, before publication when it is
+  unpublished and after publication when it is already published.
+
+  The
+  [ADR serial namespace sweep](#checking-the-adr-serial-namespace-before-publication)
+  reports the committed-ref evidence for the first two criteria and the facts
+  used by the remaining criteria where Git can determine them; apply the full
+  rule above when that evidence is incomplete.
+
+### Checking the ADR serial namespace before publication
+
+Serials are allocated from a namespace shared by every open branch, so a serial
+that is free in the current checkout can already be taken elsewhere. Refresh
+every configured remote, then run the shared sweep:
+
+<!-- tested-example: adr-serial-namespace-sweep -->
+```sh
+git fetch --all --prune &&
+adr-serial-sweep --repository .
+```
+
+The helper bootstrap installs a symlink at `~/.local/bin/adr-serial-sweep` that
+resolves into the managed helper checkout. A contributor without the bootstrap
+runs
+`uv run --script scripts/adr_serial_sweep_cli.py --repository /path/to/consuming-repository`
+from an `agent-helper-scripts` checkout once while online, which prepares the
+uv cache for later offline runs. See the
+[helper users' guide](https://github.com/leynos/agent-helper-scripts/blob/main/docs/users-guide.md#adr-serial-namespace-sweep)
+for installation, options, output, and exit statuses. The command is
+repository-agnostic: it assumes only the canonical `docs/adrs/` path shape and
+the Git repository named by `--repository`.
+
+The sweep reads committed trees without checking out or changing a branch. In a
+partial clone it refuses to scan unless the installed Git honours
+`GIT_NO_LAZY_FETCH` (Git 2.45 or newer), so reading an ADR blob that the clone
+omitted cannot fetch it into the checkout; a full clone works with older Git.
+It enumerates every non-symbolic local branch and every remote-tracking ref for
+every configured remote, and it adds a detached `HEAD`. It matches
+`docs/adrs/adr-nnnn-title-slug.md`, compares serials numerically, and prints:
+
+- the serial, each distinct ADR path, and every ref that holds that path, in
+  numeric serial order, then path and ref order;
+- a collision only when two or more distinct paths share a serial, with each
+  path's holding refs and introduction evidence;
+- the highest visible serial, or an explicit empty namespace.
+
+A single ADR inherited by many branches is not a collision. Ordinary edits to a
+shared ADR do not change which path holds a serial and are not collisions.
+Independently introduced ADRs that happen to use the same path cannot be
+distinguished by this sweep; the path is the identity the scan can see.
+
+Exit status `0` means the visible namespace is clean, `1` means at least one
+collision was found, and `2` means the scan was incomplete or a Git command
+failed. Status `2` takes precedence over `1`. A clean result is evidence about
+fetched refs only. It cannot see unfetched branches, forks that are not
+configured as remotes, prose-only reservations, uncommitted changes, or an
+allocation made after the scan. The sweep reads `refs/heads/` and
+`refs/remotes/`; a remote whose fetch refspec writes to another namespace is
+not visible, so map its branches under `refs/remotes/<name>/` or scan that
+namespace separately. This is a contributor-side pre-publication gate, not an
+atomic reservation, and it is deliberately not a CI job: an ordinary CI
+checkout cannot see every open branch or fork. If the refresh fails, do not
+treat a stale report as a valid publication check. In a `--single-branch` clone,
+`git fetch --all --prune` updates only the configured branches; add fetch
+refspecs for every relevant branch, or use a clone that tracks them, before
+treating a clean result as estate-wide. A remote configured with
+`remote.<name>.skipFetchAll=true` is skipped by `git fetch --all`; run
+`git fetch --prune <name>` explicitly for each such remote. Run the sweep
+before allocating a serial, after every rebase, and again immediately before
+publication; a single run at the start of a long-lived branch is not enough.
+
+For each collision the report prints the distinct paths, their holding refs,
+the introduction commit, the author date where Git can determine it, and a
+`retrieve` command for each path. The canonical precedence rule is the one in
+the naming convention above. The sweep can decide its first two criteria from
+committed refs: whether one introduction commit is an ancestor of the other,
+and, when both appear in the same commit, which title sorts earlier. It sees
+the current history, so if a rebase or other rewrite changed ancestry after
+introduction, confirm the introduction-time relationship from the introducing
+pull requests. For incomparable introduction commits it cannot recover the
+introducing pull request or stack position offline, so it reports the pair as
+unresolved and prints the refs, commits, and author dates as evidence. Apply
+criteria 3-7 from the naming convention before publication. Author dates are
+evidence only: clock skew, `GIT_AUTHOR_DATE`, and history rewrites can make
+them unreliable, and the canonical rule does not use them to choose between
+incomparable commits. For a same-commit pair, if the titles are equal, the
+order is unresolved.
+
+If the evidence is incomplete, the report says the order is unresolved instead
+of guessing. In particular, run `git fetch --unshallow` before relying on
+ancestry evidence in a shallow clone, and investigate a path whose history
+shows more than one addition. A path first added in a merge resolution may be
+reported as having no determinable introduction; inspect the merge before
+applying the precedence rule. The document that takes precedence keeps the
+serial; the other moves to the next free serial, records the existing
+`Renumbered from NNNN on YYYY-MM-DD (duplicate number)` annotation, and updates
+every inbound link, including number-only references. An unpublished earlier
+claimant may yield voluntarily, but the historical record must say that the
+claimant yielded; it must not claim the yield reversed the rule. The sweep
+never renumbers files and never fills gaps.
 
 ### Required sections
 
@@ -551,10 +722,6 @@ Every ADR must include the following sections in order:
 - **Context and problem statement:** Describe the situation, constraints, and
   the problem or question that prompted the decision. Include enough background
   for readers unfamiliar with the history.
-
-When an accepted ADR needs a targeted correction rather than replacement, add an
-`Amended by ADR-nnnn (YYYY-MM-DD)` banner to its Status section and an
-`## Amendments` section that preserves the original decision as history.
 
 ### Conditional sections
 
@@ -580,6 +747,26 @@ Include these sections as appropriate to the decision's complexity:
 - **Architectural rationale:** Explain how the decision aligns with broader
   architectural principles and project goals.
 
+### Amendment and supersession
+
+An accepted ADR is a historical record of the decision made at that time.
+Preserve its original context, decision, and consequences; do not rewrite them
+to describe later behaviour.
+
+When an accepted ADR needs a targeted correction rather than replacement, add an
+`Amended by ADR-nnnn (YYYY-MM-DD)` banner to its Status section and an
+`## Amendments` section that preserves the original decision as history.
+
+For a changed decision, create a new ADR with the next sequence number and link
+to the decision it supersedes. Set the original ADR's status to `Superseded`
+and link to the new ADR. Preserve both records.
+
+Link the replacing ADR from every design document and index that referenced the
+superseded decision.
+
+Run the documentation and spelling gates after either change so links and
+terminology stay current.
+
 ### Formatting guidance
 
 - Use second-level headings (`##`) for major sections.
@@ -597,6 +784,7 @@ Include these sections as appropriate to the decision's complexity:
 
 ### ADR template
 
+<!-- tested-example: adr-template -->
 ```markdown
 # Architectural decision record (ADR) nnnn: <title>
 
@@ -705,6 +893,7 @@ guidance rather than embedding that material in the developer's guide.
 
 ## Example snippet
 
+<!-- tested-example: rust-example-snippet -->
 ```rust,no_run
 /// A simple function demonstrating documentation style.
 fn add(a: i32, b: i32) -> i32 {
@@ -726,9 +915,18 @@ contents of the manual.
 - Place examples under `# Examples`. Let examples run as documentation tests
   when they can execute correctly, so the compiler verifies that they compile
   and behave as documented.
-- Import the documented item in each example. Rustdoc compiles a doctest as an
-  external crate that depends on the documented crate, so a bare call to the
-  item cannot resolve; use a hidden `# use crate_name::item;` line.
+- Refer to the documented item through an import or a qualified path in each
+  example. Rustdoc compiles a doctest as an external crate that depends on the
+  documented crate, so a bare reference cannot resolve without one. When the
+  example calls a free function by an unqualified name, import it directly with
+  a hidden line such as `# use crate_name::function;`; a qualified call such as
+  `crate_name::function()` needs no import. For a method such as
+  `Widget::render`, import the enclosing type, such as
+  `# use crate_name::Widget;`, and call the method through the type or on a
+  receiver. A trait method needs its trait in scope unless it is already in
+  scope, for example through the prelude. A bound such as
+  `T: crate_name::Trait` or a fully qualified call also makes the method
+  callable without a separate import. A method cannot be imported on its own.
 - Use `no_run` for complete examples that must compile but must not execute,
   such as examples that require external resources, environment-specific setup,
   or a long-running service.
@@ -737,6 +935,7 @@ contents of the manual.
   `ignore` skips both compilation and execution.
 - Put function attributes after the doc comment.
 
+<!-- tested-example: rust-api-doc-comment -->
 ```rust,no_run
 /// Returns the sum of `a` and `b`.
 ///
@@ -844,6 +1043,7 @@ This hierarchy should align with the GIST framework:
 
 ### Roadmap example
 
+<!-- tested-example: roadmap-example -->
 ```markdown
 ## 1. Core infrastructure
 
