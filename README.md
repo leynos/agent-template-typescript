@@ -60,6 +60,7 @@ my-project/
 ├── tests/
 │   ├── setup.ts         # Test configuration
 │   └── index.test.ts    # Example test
+├── AGENTS.md            # Contributor and agent guidance
 ├── biome.jsonc          # Linting and formatting
 ├── bunfig.toml          # Bun configuration
 ├── package.json         # Scripts and dependencies
