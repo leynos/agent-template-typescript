@@ -2,9 +2,9 @@
 
 ## Generated contributor guidance
 
-The generated `AGENTS.md` contains the shared comments and deferred-work policy,
-TypeScript-specific instructions for the strict compiler and Biome, and the
-required review checks. Keep the shared policy aligned with the Python and
+The generated `AGENTS.md` contains the shared comments and deferred-work
+policy, TypeScript-specific instructions for the strict compiler and Biome, and
+the required review checks. Keep the shared policy aligned with the Python and
 Rust templates. Permanent, justified diagnostic exceptions are not deferred
 work; temporary exceptions need a local issue even when upstream is the blocker.
 
