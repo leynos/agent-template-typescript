@@ -1,5 +1,16 @@
 # Developers' guide
 
+## Generated contributor guidance
+
+The generated `AGENTS.md` contains the shared comments and deferred-work
+policy, TypeScript-specific instructions for the strict compiler and Biome, and
+the required review checks. Keep the shared policy aligned with the Python and
+Rust templates. Permanent, justified diagnostic exceptions are not deferred
+work; temporary exceptions need a local issue even when upstream is the blocker.
+
+The template rendering test checks complete policy clauses rather than their
+formatting. Update the assertions when making a deliberate policy change.
+
 ## Spelling gate
 
 `make spelling` runs `typos-config-builder gate --repository .` through
