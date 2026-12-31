@@ -22,7 +22,7 @@ fmt: build ## Format sources
 check-fmt: build ## Verify formatting
 	bunx biome check --formatter-enabled=true --linter-enabled=false src tests
 
-lint: build ## Run linters
+lint: build yamllint actionlint ## Run linters
 	bun run lint
 
 typecheck: build ## Run type checking
@@ -48,3 +48,16 @@ help: ## Show available targets
 	@grep -E '^[a-zA-Z_-]+:.*##' $(MAKEFILE_LIST) | \
 	sed 's/:.*##/##/' | \
 	awk 'BEGIN {FS="##"; printf "Available targets:\n"} {gsub(/^[ \t]+/, "", $$2); printf "  %-20s %s\n", $$1, $$2}'
+
+YAMLLINT ?= yamllint
+ACTIONLINT ?= actionlint
+
+# yamllint reads `.yamllint.yml`, which extends `.yamllint-estate.yml`, and
+# resolves that path against the working directory, so it runs from the root.
+.PHONY: yamllint actionlint
+yamllint: ## Lint every tracked YAML file strictly
+	git ls-files --cached -- '*.yml' '*.yaml' >/dev/null
+	git ls-files -z '*.yml' '*.yaml' | xargs -0 -r $(YAMLLINT) --strict --
+
+actionlint: ## Lint the GitHub Actions workflows, including their shell scripts
+	$(ACTIONLINT)

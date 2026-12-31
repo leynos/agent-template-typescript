@@ -104,6 +104,10 @@ ______________________________________________________________________
 
 Contributions welcome! Please open an issue or pull request.
 
+Run `make lint` before committing. It runs `yamllint --strict` over every
+tracked YAML file and `actionlint` over the workflows, here and in generated
+projects, so put yamllint 1.38.0, actionlint and ShellCheck on `PATH`.
+
 Run `make spelling` after changing Markdown or template prose. It runs the
 pinned `typos-config-builder gate` under Python 3.14, which regenerates the
 tracked `typos.toml` from the shared `leynos` en-GB-oxendict dictionary and
