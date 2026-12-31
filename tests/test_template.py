@@ -63,9 +63,9 @@ def test_template_make_target(
         project_description="A test project",
         github_username="testuser",
     )
-    if make_target == "spelling":
-        # The spelling gate reads tracked files, so the rendered project must
-        # be a Git repository with its files added.
+    if make_target in {"lint", "spelling"}:
+        # Both gates read tracked files, so the rendered project must be a Git
+        # repository with its files added.
         project.run("git init --quiet && git add -A")
     project.run(f"make {make_target}")
 
